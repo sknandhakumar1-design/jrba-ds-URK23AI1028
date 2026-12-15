@@ -36,8 +36,14 @@ def two_sided_p(z):
 
 def bonferroni(p_values):
     """Bonferroni: multiply each p-value by the number of tests, cap at 1.0, 4 decimals."""
-    k = len(p_values)
-    return [round(p / k, 4) for p in p_values]
+    p_list = list(p_values)
+    if not p_list:
+        return []
+    for p in p_list:
+        if not (0.0 <= p <= 1.0):
+            raise ValueError(f"p-value must be in [0, 1], got {p}.")
+    k = len(p_list)
+    return [round(min(1.0, p * k), 4) for p in p_list]
 
 
 def mape(actual, forecast):
