@@ -48,5 +48,13 @@ def bonferroni(p_values):
 
 def mape(actual, forecast):
     """Mean absolute percentage error in %, 1 decimal. Skip weeks where actual is 0."""
-    errors = [abs(a - f) / abs(a) for a, f in zip(actual, forecast)]
+    actual_list = list(actual)
+    forecast_list = list(forecast)
+    if len(actual_list) != len(forecast_list):
+        raise ValueError(
+            f"Length mismatch: actual has {len(actual_list)} items, forecast has {len(forecast_list)}."
+        )
+    errors = [abs(a - f) / abs(a) for a, f in zip(actual_list, forecast_list) if a != 0]
+    if not errors:
+        raise ValueError("MAPE is undefined when all actual values are zero or input is empty.")
     return round(sum(errors) / len(errors) * 100, 1)

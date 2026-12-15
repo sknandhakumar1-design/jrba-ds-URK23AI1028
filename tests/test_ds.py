@@ -76,3 +76,11 @@ def test_bonferroni_adjusts_caps_and_validates():
         stats_utils.bonferroni([-0.01, 0.2])
     with pytest.raises(ValueError):
         stats_utils.bonferroni([0.2, 1.1])
+
+
+def test_mape_skips_zero_and_validates_inputs():
+    assert stats_utils.mape([100, 0, 200], [90, 5, 230]) == 12.5
+    with pytest.raises(ValueError):
+        stats_utils.mape([0, 0], [5, 10])
+    with pytest.raises(ValueError):
+        stats_utils.mape([100, 200], [110])
