@@ -13,8 +13,9 @@ This repository implements the COTPOT Job Role Based Assessment (JRBA), Section 
 - **Task 1 — Order Data Cleaning & SQL Business Analysis (`analysis.py`, `queries.sql`):** Cleans `data/orders.csv` (`R1`–`R8`), computes KPIs, runs four SQLite SQL queries, generates monthly revenue and courier late-delivery charts, and analyzes Simpson's Paradox.
 - **Task 2 — Checkout A/B Testing (`abtest.py`, `AB_TEST_MEMO.md`):** Audits `data/experiment.csv`, checks Sample Ratio Mismatch (`SRM`), calculates required sample size, runs pooled two-proportion z-test and Welch's t-test for revenue per visitor, and evaluates device segments with Bonferroni adjustment.
 - **Task 3 — Weekly Orders Forecasting & Driver Analysis (`forecast.py`):** Chronologically splits `data/weekly_orders.csv` (`88` train / `16` test weeks), fits `statsmodels` OLS regression (`FORMULA` and `NO_FESTIVAL`), benchmarks against an 8-week trailing mean baseline, diagnoses omitted-variable confounding on advertising spend, forecasts Pongal 2026 (`721` orders; 95% prediction interval `680`–`761`), and generates `out/forecast.png`.
+- **Task 4 — Statistical Debugging, TDD & CI (`stats_utils.py`, `tests/test_ds.py`, `BUGS.md`, `.github/workflows/tests.yml`):** Fixed six statistical helper bugs (`pct_change`, `sample_std`, `proportion_ci`, `two_sided_p`, `bonferroni`, `mape`) using test-driven development across six individual `Fix:` commits, documented root causes in `BUGS.md`, added cross-module tests in `tests/test_ds.py`, and configured GitHub Actions CI.
 
-`stats_utils.py` and all raw CSV datasets in `data/` remain preserved unmodified. Tasks 4–6 remain planned for subsequent phases.
+All raw CSV datasets in `data/` remain preserved unmodified. Tasks 5–6 remain planned for subsequent phases.
 
 ## Command summary
 
@@ -23,20 +24,23 @@ This repository implements the COTPOT Job Role Based Assessment (JRBA), Section 
 | Task 1 | `python analysis.py` | Dataset analysis |
 | Task 2 | `python abtest.py` | Checkout A/B test |
 | Task 3 | `python forecast.py` | Weekly orders forecasting |
+| Task 4 | `python -m pytest -v` | Statistical debugging and complete test suite |
 
 ## Folder and file list
 
 ```text
 URK23AI1028_Nandhakumar_DataScientist_LearnSphere/
+├── .github/workflows/tests.yml           # GitHub Actions CI workflow (Python 3.12)
 ├── .gitignore
 ├── README.md
 ├── requirements.txt
+├── BUGS.md                               # Task 4 six-bug root-cause & verification log
 ├── analysis.py                           # Task 1 pipeline
 ├── queries.sql                           # Task 1 SQLite queries
 ├── abtest.py                             # Task 2 A/B test pipeline
 ├── AB_TEST_MEMO.md                       # Task 2 structured decision memo
 ├── forecast.py                           # Task 3 weekly orders forecasting pipeline
-├── stats_utils.py                        # Preserved unmodified (for Task 4)
+├── stats_utils.py                        # Task 4 fixed statistical helpers (6 TDD Fix commits)
 ├── data/
 │   ├── orders.csv                        # Preserved raw dataset (1,212 rows)
 │   ├── experiment.csv                    # Preserved raw dataset (24,000 rows)
@@ -49,16 +53,16 @@ URK23AI1028_Nandhakumar_DataScientist_LearnSphere/
 ├── tests/
 │   ├── test_task1.py                     # Focused Task 1 tests
 │   ├── test_abtest.py                    # Focused Task 2 tests
-│   └── test_forecast.py                  # Focused Task 3 tests
+│   ├── test_forecast.py                  # Focused Task 3 tests
+│   └── test_ds.py                        # Task 4 TDD & cross-module tests (15 tests)
 ├── Task01_DatasetUnderstandingAndPlan/
 ├── Task02_DataCleaning/
 ├── Task03_ExplorationAndCharts/
-│   ├── URK23AI1028_Nandhakumar_DataScientist_Task03_ExplorationNotebook.ipynb
-│   ├── URK23AI1028_Nandhakumar_DataScientist_Task03_FourCharts.pdf
-│   ├── URK23AI1028_Nandhakumar_DataScientist_Task03_ChartObservations.pdf
-│   ├── URK23AI1028_Nandhakumar_DataScientist_Task03_ForecastExplanation.pdf
+├── Task04_GroupComparisonAndFinding/
+│   ├── URK23AI1028_Nandhakumar_DataScientist_Task04_GroupComparison.xlsx
+│   ├── URK23AI1028_Nandhakumar_DataScientist_Task04_CompletionAndStudyHoursFindings.pdf
 │   └── Supporting_Evidence/
-├── Task04_GroupComparisonAndFindings/    # Planned (not yet implemented)
+│       └── URK23AI1028_Nandhakumar_DataScientist_Task04_AILogNotes.md
 ├── Task05_PredictionModel/               # Planned (not yet implemented)
 └── Task06_ReportAndPresentation/         # Planned (not yet implemented)
 ```
@@ -67,12 +71,13 @@ URK23AI1028_Nandhakumar_DataScientist_LearnSphere/
 
 - Python 3.12
 - `pandas`, `numpy`, `scipy`, `statsmodels`, `matplotlib`, `pytest`
-- `sqlite3` and `statistics.NormalDist` (Python standard library)
+- `sqlite3`, `math`, and `statistics.NormalDist` (Python standard library)
+- GitHub Actions (`actions/checkout@v5`, `actions/setup-python@v6`)
 
 ## How to open or run the project
 
 1. Install dependencies from `requirements.txt` (`python -m pip install -r requirements.txt`).
-2. Run Task 1, Task 2, and Task 3 from the repository root:
+2. Run Task 1, Task 2, and Task 3 pipelines from the repository root:
 
 ```bash
 python analysis.py
@@ -80,16 +85,12 @@ python abtest.py
 python forecast.py
 ```
 
-3. Run Task 3 focused tests or the complete test suite:
+3. Run Task 4 and complete automated test suite:
 
 ```bash
-python -m pytest tests/test_forecast.py -v
+python -m pytest tests/test_ds.py -v
 python -m pytest -v
 ```
-
-Planned future assessment commands (pending Tasks 4–5 implementation):
-- `stats_utils.py` verification and statistical diagnostics (`Task 4`)
-- Final compiled reporting & presentation deliverables (`Task 6`)
 
 ## Demo / walkthrough
 
@@ -102,10 +103,12 @@ Planned future assessment commands (pending Tasks 4–5 implementation):
 2. `test_groups(df)` reports `3.88%` vs. `4.63%` (`+0.75` pp lift, 95% CI `+0.24` to `+1.27` pp, `z = 2.896`, `p = 0.0038`), `revenue_test(df)` reports Welch `p = 0.5886`, and `segment_report(df)` reports Bonferroni-adjusted device p-values.
 
 ### Task 3 (`python forecast.py`)
-1. `load_weekly("data/weekly_orders.csv")` loads 104 weekly records (`2024-01-01` to `2025-12-22`) and `time_split(df, test_weeks=16)` splits chronologically into 88 training weeks and 16 test weeks starting `2025-09-08`.
-2. `fit_model(train, FORMULA)` fits `statsmodels` OLS (`R-squared = 0.965`) and achieves test `MAE = 11.2`, `MAPE = 2.6%`, outperforming the 8-week trailing baseline (`MAE = 94.1`, `MAPE = 19.6%`).
-3. Fitting `NO_FESTIVAL` shifts `ad_spend_k` from `5.157` to `13.084`, demonstrating omitted-variable confounding from festival weeks.
-4. Refitting on all 104 weeks and calling `what_if(full_model, week_no=107, festival=1, ad_spend_k=25, discount_pct=15)` produces a Pongal 2026 planning forecast of `721` orders (95% prediction interval `680` to `761`) and saves `out/forecast.png`.
+1. `load_weekly("data/weekly_orders.csv")` loads 104 weekly records and `time_split(df, test_weeks=16)` splits chronologically into 88 training weeks and 16 test weeks starting `2025-09-08`.
+2. `fit_model(train, FORMULA)` fits `statsmodels` OLS (`R-squared = 0.965`), beating the 8-week baseline (`MAE 11.2` vs. `94.1`), diagnoses omitted-variable confounding on `ad_spend_k` (`5.157` vs. `13.084`), and forecasts Pongal 2026 (`721` orders; 95% PI `680`–`761`).
+
+### Task 4 (`python -m pytest -v`)
+1. Preserved the original buggy `stats_utils.py` (starter commit `1cfdfb5`, blob `943f3c0`), wrote failing pytest tests for each bug, and fixed each in its own commit: `pct_change` (`14e6206`), `sample_std` (`582ba84`), `proportion_ci` (`8ba1fb5`), `two_sided_p` (`f199c45`), `bonferroni` (`eca4153`), and `mape` (`deb963e`).
+2. Verified `tests/test_ds.py` (`15 passed`), full local suite (`29 passed`), `BUGS.md`, `.github/workflows/tests.yml`, and `Task04_GroupComparisonAndFinding/` deliverables.
 
 ## AI Usage Log
 
@@ -114,3 +117,4 @@ Planned future assessment commands (pending Tasks 4–5 implementation):
 | 2026-12-15 | Antigravity AI | Task 1 implementation (`analysis.py`, `queries.sql`, `tests/test_task1.py`, Task 1 deliverables). | Code marked `# AI-assisted (Antigravity), reviewed and verified by me.`; verified via `python analysis.py` and `python -m pytest tests/test_task1.py -v`. |
 | 2026-12-15 | Antigravity AI | Task 2 implementation (`abtest.py`, `tests/test_abtest.py`, `CleaningNotebook.py`, Task 2 deliverables, structured draft points in `AB_TEST_MEMO.md`). | Code marked `# AI-assisted (Antigravity), checked by me.`; verified via `python abtest.py`, `python -m pytest -v`, and independent z = 1.96 check (`0.0500`). |
 | 2026-12-15 | Antigravity AI | Task 3 implementation (`forecast.py`, `tests/test_forecast.py`, Task 3 notebook, charts, PDFs, AI_Log evidence notes). | Code marked `# AI-assisted (Antigravity), reviewed and validated by me.`; verified via `python forecast.py`, `python -m pytest -v`, and visual inspection of all charts and PDFs. |
+| 2026-12-15 | Antigravity AI | Task 4 TDD debugging (`stats_utils.py`, `tests/test_ds.py`, `BUGS.md`, `.github/workflows/tests.yml`, Task 4 Excel/PDF deliverables). | Executed failing test before each fix, verified all 6 individual Fix commits, and ran `python -m pytest -v` (`29 passed`). |
