@@ -5,7 +5,9 @@ from statistics import NormalDist
 
 def pct_change(old, new):
     """Percentage change from old to new, 1 decimal. pct_change(200, 250) -> 25.0"""
-    return round((new - old) / new * 100, 1)
+    if old == 0:
+        raise ValueError("Percentage change is undefined when old is zero.")
+    return round((new - old) / old * 100, 1)
 
 
 def sample_std(values):

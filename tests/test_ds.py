@@ -1,0 +1,37 @@
+"""Task 4 cross-module and TDD regression tests for Nesavu Handlooms."""
+
+import pandas as pd
+import pytest
+
+import abtest
+import analysis
+import forecast
+import stats_utils
+
+
+@pytest.fixture(scope="module")
+def orders():
+    return analysis.clean_orders(analysis.load_raw("data/orders.csv"))
+
+
+def test_clean_orders_row_count(orders):
+    assert len(orders) == 1196
+
+
+def test_pct_change_uses_old_value():
+    assert stats_utils.pct_change(200, 250) == 25.0
+
+
+def test_sample_size_per_group():
+    assert abtest.sample_size_per_group(0.04, 0.008) == 10317
+
+
+def test_forecast_split():
+    train, test = forecast.time_split(forecast.load_weekly())
+    assert (len(train), len(test)) == (88, 16)
+
+
+def test_pct_change_negative_and_zero_old():
+    assert stats_utils.pct_change(250, 200) == -20.0
+    with pytest.raises(ValueError):
+        stats_utils.pct_change(0, 100)
