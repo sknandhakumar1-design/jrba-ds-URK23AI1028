@@ -56,3 +56,9 @@ def test_proportion_ci_exact_and_invalid():
         stats_utils.proportion_ci(-1, 100)
     with pytest.raises(ValueError):
         stats_utils.proportion_ci(101, 100)
+
+
+def test_two_sided_p_positive_negative_and_zero():
+    assert stats_utils.two_sided_p(1.96) == 0.05
+    assert stats_utils.two_sided_p(-2.896) == 0.0038
+    assert stats_utils.two_sided_p(0) == 1.0
