@@ -35,3 +35,14 @@ def test_pct_change_negative_and_zero_old():
     assert stats_utils.pct_change(250, 200) == -20.0
     with pytest.raises(ValueError):
         stats_utils.pct_change(0, 100)
+
+
+def test_sample_std_divides_by_n_minus_1():
+    assert stats_utils.sample_std([2, 4, 4, 4, 5, 5, 7, 9]) == 2.138
+
+
+def test_sample_std_insufficient_values():
+    with pytest.raises(ValueError):
+        stats_utils.sample_std([])
+    with pytest.raises(ValueError):
+        stats_utils.sample_std([42])

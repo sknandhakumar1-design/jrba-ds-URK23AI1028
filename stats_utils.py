@@ -12,8 +12,12 @@ def pct_change(old, new):
 
 def sample_std(values):
     """Sample standard deviation (divide by n - 1), rounded to 3 decimals."""
-    mean = sum(values) / len(values)
-    return round(math.sqrt(sum((v - mean) ** 2 for v in values) / len(values)), 3)
+    values = list(values)
+    n = len(values)
+    if n < 2:
+        raise ValueError("Sample standard deviation requires at least 2 values.")
+    mean = sum(values) / n
+    return round(math.sqrt(sum((v - mean) ** 2 for v in values) / (n - 1)), 3)
 
 
 def proportion_ci(successes, n, z=1.96):
