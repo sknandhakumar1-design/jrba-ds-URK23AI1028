@@ -46,3 +46,13 @@ def test_sample_std_insufficient_values():
         stats_utils.sample_std([])
     with pytest.raises(ValueError):
         stats_utils.sample_std([42])
+
+
+def test_proportion_ci_exact_and_invalid():
+    assert stats_utils.proportion_ci(48, 1200) == (0.0289, 0.0511)
+    with pytest.raises(ValueError):
+        stats_utils.proportion_ci(5, 0)
+    with pytest.raises(ValueError):
+        stats_utils.proportion_ci(-1, 100)
+    with pytest.raises(ValueError):
+        stats_utils.proportion_ci(101, 100)
