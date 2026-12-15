@@ -116,15 +116,16 @@ python -m pytest -v
 ## Testing and Continuous Integration
 
 - **Local Test Suite:** `29 passed` across `tests/test_task1.py` (4), `tests/test_abtest.py` (5), `tests/test_forecast.py` (5), and `tests/test_ds.py` (15).
-- **GitHub Actions CI (`.github/workflows/tests.yml`):** Automatically installs `requirements.txt` on `ubuntu-latest` (`Python 3.12`) and runs `python -m pytest -v`. Verified green run on commit `e6395428f09c0e0a1a5b8aeeeeac7932f7e61cce`: [Workflow Run #49572926573](https://github.com/sknandhakumar1-design/jrba-ds-URK23AI1028/actions/runs/49572926573).
+- **GitHub Actions CI (`.github/workflows/tests.yml`):** Automatically installs `requirements.txt` on `ubuntu-latest` (`Python 3.12`) and runs `python -m pytest -v`. Verified green run on commit `7d48d30077582b08929f19d2895eb03c5c5d0dd4`: [Workflow Run #49602789432](https://github.com/sknandhakumar1-design/jrba-ds-URK23AI1028/actions/runs/49602789432).
 
 ## Responsible AI Use
 
-All AI assistance was audited against `transcript.jsonl` and repository code comments (`37/37` `# AI-assisted` / `-- AI-assisted` markers matched). Six verified interactions (4 Antigravity implementation sessions + 2 ChatGPT conceptual explanations checked against `abtest.py`, `forecast.py`, and `data/weekly_orders.csv`) and a student-approved 3-line reflection are recorded locally in `DS_URK23AI1028_AI_Log.xlsx`.
+All AI assistance was audited against `transcript.jsonl` and repository code comments (`44/44` `# AI-assisted` / `-- AI-assisted` markers across `10` files matched). Seven authentic entries (5 Antigravity implementation sessions across Tasks 1–5 + 2 ChatGPT conceptual explanations verified against `abtest.py`, `forecast.py`, and `data/weekly_orders.csv`) and a student-approved 3-line reflection are recorded in [`AI_USAGE_LOG.md`](AI_USAGE_LOG.md) and formatted for Google Sheets upload in `DS_URK23AI1028_AI_Log.xlsx`.
 
 ## Demo / Written Walkthrough
 
-A comprehensive written walkthrough covering Tasks 1–5 is provided locally in [`Task06_ReportAndPresentation/URK23AI1028_Nandhakumar_DataScientist_Task06_WrittenWalkthrough.pdf`](Task06_ReportAndPresentation/URK23AI1028_Nandhakumar_DataScientist_Task06_WrittenWalkthrough.pdf). External Google Drive report/video links remain **pending upload**.
+- **COTPOT Written Walkthrough:** [`Task06_ReportAndPresentation/URK23AI1028_Nandhakumar_DataScientist_Task06_WrittenWalkthrough.pdf`](Task06_ReportAndPresentation/URK23AI1028_Nandhakumar_DataScientist_Task06_WrittenWalkthrough.pdf) covers end-to-end execution of Tasks 1–5 (supplemental COTPOT deliverable; does **not** replace the separate JRBA 3-minute MP4 demo).
+- **JRBA 3-Minute MP4 Demo Recording Script & Checklist:** [`Task06_ReportAndPresentation/URK23AI1028_Nandhakumar_DataScientist_Task06_DemoRecordingScriptAndChecklist.md`](Task06_ReportAndPresentation/URK23AI1028_Nandhakumar_DataScientist_Task06_DemoRecordingScriptAndChecklist.md) — **MANUAL ACTION REQUIRED** by student to record `.mp4` and upload to Google Drive.
 
 ## Limitations and Future Improvements
 
@@ -135,7 +136,7 @@ A comprehensive written walkthrough covering Tasks 1–5 is provided locally in 
 ## Submission Links
 
 - **GitHub Repository:** https://github.com/sknandhakumar1-design/jrba-ds-URK23AI1028
-- **GitHub Actions CI Run:** https://github.com/sknandhakumar1-design/jrba-ds-URK23AI1028/actions/runs/49572926573
+- **GitHub Actions CI Run:** https://github.com/sknandhakumar1-design/jrba-ds-URK23AI1028/actions/runs/49602789432
 - **Google Drive Submission Folder:** Pending upload by student
-- **Google Sheet AI Usage Log (`DS_URK23AI1028_AI_Log`):** Prepared locally in `DS_URK23AI1028_AI_Log.xlsx`; Google Drive link pending upload
-- **Demo Video Link:** Written walkthrough provided locally in `Task06_ReportAndPresentation/URK23AI1028_Nandhakumar_DataScientist_Task06_WrittenWalkthrough.pdf`; external video link pending upload
+- **Google Sheet AI Usage Log (`DS_URK23AI1028_AI_Log`):** Prepared locally in `DS_URK23AI1028_AI_Log.xlsx` and [`AI_USAGE_LOG.md`](AI_USAGE_LOG.md); Google Drive link pending upload
+- **Demo Video Link (JRBA 3-Minute MP4):** Recording script & checklist prepared in [`Task06_ReportAndPresentation/URK23AI1028_Nandhakumar_DataScientist_Task06_DemoRecordingScriptAndChecklist.md`](Task06_ReportAndPresentation/URK23AI1028_Nandhakumar_DataScientist_Task06_DemoRecordingScriptAndChecklist.md); `.mp4` recording and Google Drive link **pending student upload**
