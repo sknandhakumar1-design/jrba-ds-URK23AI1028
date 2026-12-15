@@ -84,3 +84,57 @@ def test_mape_skips_zero_and_validates_inputs():
         stats_utils.mape([0, 0], [5, 10])
     with pytest.raises(ValueError):
         stats_utils.mape([100, 200], [110])
+
+
+# AI-assisted (Antigravity), reviewed and validated by me.
+def test_analysis_cleaning_kpis_and_invalid_flag(orders, tmp_path):
+    raw = analysis.load_raw("data/orders.csv")
+    assert len(raw) == 1212
+    assert orders.loc[0, "order_id"] == "NH25001"
+    assert int(orders["revenue"].sum()) == 2926610
+    assert analysis.kpis(orders)["repeat_customer_pct"] == 65.3
+
+    bad_csv = tmp_path / "bad_orders.csv"
+    raw.head(2).assign(delivered_late=["Maybe", "No"]).to_csv(bad_csv, index=False)
+    bad_raw = analysis.load_raw(str(bad_csv))
+    with pytest.raises(ValueError):
+        analysis.clean_orders(bad_raw)
+
+
+def test_abtest_srm_proportion_and_invalid_inputs():
+    assert abtest.srm_check(5000, 5300) == 0.0031
+    res = abtest.proportion_test(200, 5000, 250, 5000)
+    assert res["z"] == 2.412
+    assert res["p_value"] == 0.0159
+    with pytest.raises(ValueError):
+        abtest.proportion_test(10, 0, 5, 100)
+
+
+# AI-assisted (Antigravity), reviewed and validated by me.
+def test_forecast_baseline_what_if_and_cli(capsys, tmp_path, monkeypatch):
+    from pathlib import Path
+
+    weekly_path = Path(__file__).resolve().parent.parent / "data" / "weekly_orders.csv"
+    df = forecast.load_weekly(str(weekly_path))
+    train, test = forecast.time_split(df)
+    base = forecast.baseline_forecast(train, test)
+    assert list(base.index) == list(test.index)
+    assert forecast.mae(test["orders"], base) == 94.1
+
+    full_model = forecast.fit_model(df, formula=forecast.FORMULA)
+    assert forecast.what_if(full_model, 107, 1, 25, 15) == (721, 680, 761)
+
+    with pytest.raises(ValueError):
+        forecast.time_split(df, test_weeks=0)
+
+    monkeypatch.chdir(tmp_path)
+    assert forecast.main([str(weekly_path)]) == 0
+    assert (tmp_path / "out" / "forecast.png").is_file()
+    captured = capsys.readouterr().out
+    assert "Pongal 2026 Planning Forecast" in captured
+    assert "0.965" in captured
+
+
+def test_stats_utils_additional_positive_z_and_mape_all_positive():
+    assert stats_utils.two_sided_p(2.896) == 0.0038
+    assert stats_utils.mape([100, 200], [110, 180]) == 10.0
